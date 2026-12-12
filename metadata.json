@@ -1,0 +1,8 @@
+{
+  "name": "Sanaish",
+  "description": "Mobile-first global e-commerce storefront with Eid, Christmas, and Valentine seasonal offers, multi-select checkout, real-time order tracking, loyalty rewards, and store admin analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,241 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'mohaboys@gmail.com';
+    }
+
+    match /admins/{adminId} {
+      allow get: if request.auth != null && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /products/{productId} {
+      allow get: if productId.size() <= 128;
+      allow list: if true;
+      allow create: if isAdmin() &&
+        productId.size() <= 128 &&
+        request.resource.data.keys().hasOnly([
+          'id', 'name', 'category', 'seasonOffer', 'discountPercent',
+          'price', 'stock', 'rating', 'reviewCount', 'description',
+          'imageKey', 'variants', 'shipsGlobally', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.id == productId &&
+        request.resource.data.name is string && request.resource.data.name.size() <= 120 &&
+        request.resource.data.price is number && request.resource.data.price > 0 &&
+        request.resource.data.stock is int && request.resource.data.stock >= 0 &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() &&
+        request.resource.data.id == resource.data.id &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.price is number && request.resource.data.price > 0 &&
+        request.resource.data.stock is int && request.resource.data.stock >= 0;
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'phone', 'shippingAddress',
+          'city', 'country', 'postalCode', 'loyaltyPoints', 'loyaltyTier',
+          'darkMode', 'pushNotificationsEnabled', 'preferredCurrency',
+          'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.loyaltyPoints == 0 &&
+        request.resource.data.loyaltyTier == 'Bronze' &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time && (
+          isAdmin() ||
+          (request.auth.uid == userId && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'phone', 'shippingAddress', 'city', 'country', 'postalCode', 'darkMode', 'pushNotificationsEnabled', 'preferredCurrency', 'updatedAt'])) ||
+          (request.auth.uid == userId && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['loyaltyPoints', 'loyaltyTier', 'updatedAt']) && request.resource.data.loyaltyPoints is int && request.resource.data.loyaltyPoints >= 0 && request.resource.data.loyaltyPoints <= resource.data.loyaltyPoints + 10000)
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read: if request.auth != null && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        orderId.size() <= 128 &&
+        request.resource.data.keys().hasOnly([
+          'userId', 'customerName', 'customerEmail', 'recipientName',
+          'shippingAddress', 'shippingCountry', 'shippingMethod',
+          'deliveryServiceLabel', 'estimatedDelivery', 'shippingCost',
+          'giftWrap', 'giftMessage', 'paymentMethod', 'cardLast4',
+          'paymentReference', 'receiptNumber', 'items', 'subtotal',
+          'discountAmount', 'pointsRedeemed', 'pointsEarned', 'total',
+          'status', 'trackingCode', 'seasonPromoUsed', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'confirmed' &&
+        request.resource.data.paymentMethod in ['mastercard', 'visa', 'debit', 'wallet', 'bank_transfer', 'cod'] &&
+        request.resource.data.items is list && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 30 &&
+        request.resource.data.total is number && request.resource.data.total >= 0 &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.status in ['confirmed', 'preparing', 'shipped', 'in_transit', 'delivered', 'cancelled'] && (
+          isAdmin() ||
+          (resource.data.userId == request.auth.uid && resource.data.status == 'confirmed' && request.resource.data.status == 'cancelled' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /gift_requests/{requestId} {
+      allow read: if request.auth != null && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        requestId.size() <= 128 &&
+        request.resource.data.keys().hasOnly([
+          'userId', 'customerName', 'customerEmail', 'giftType', 'occasion',
+          'recipientDetails', 'budgetMin', 'budgetMax', 'quantity',
+          'preferredDeliveryDate', 'customNotes', 'status', 'quotedPrice',
+          'adminResponse', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.quotedPrice == 0 &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time && (
+          isAdmin() ||
+          (resource.data.userId == request.auth.uid && resource.data.status == 'pending' && request.resource.data.status == 'declined' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if reviewId.size() <= 128;
+      allow list: if true;
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        reviewId.size() <= 128 &&
+        request.resource.data.keys().hasOnly([
+          'productId', 'productName', 'userId', 'authorName',
+          'rating', 'title', 'comment', 'verifiedPurchase', 'createdAt'
+        ]) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.rating is number && request.resource.data.rating >= 1 && request.resource.data.rating <= 5 &&
+        request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt && (
+          isAdmin() ||
+          (resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating', 'title', 'comment']))
+        );
+      allow delete: if request.auth != null && request.auth.token.email_verified == true && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if request.auth != null && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        notificationId.size() <= 128 &&
+        request.resource.data.keys().hasOnly(['userId', 'type', 'title', 'message', 'orderId', 'read', 'createdAt']) &&
+        request.resource.data.createdAt == request.time &&
+        (isAdmin() || request.resource.data.userId == request.auth.uid);
+      allow update: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt && (
+          isAdmin() ||
+          (resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']))
+        );
+      allow delete: if request.auth != null && request.auth.token.email_verified == true && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    match /support_tickets/{ticketId} {
+      allow read: if request.auth != null && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        ticketId.size() <= 128 &&
+        request.resource.data.keys().hasOnly(['userId', 'customerName', 'subject', 'message', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'open' &&
+        request.resource.data.adminReply == '' &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /store_settings/{settingId} {
+      allow get: if isAdmin() || (settingId == 'payout_account' && request.auth != null && request.auth.token.email_verified == true);
+      allow list, delete: if isAdmin();
+      allow create, update: if isAdmin() &&
+        settingId == 'payout_account' &&
+        request.resource.data.keys().hasOnly([
+          'id', 'bankName', 'accountHolderName', 'accountNumber', 'routingOrSwift',
+          'payoutCurrency', 'settlementSchedule', 'bankTransferEnabled',
+          'transferInstructions', 'updatedByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.id == 'payout_account' &&
+        request.resource.data.bankName is string && request.resource.data.bankName.size() >= 2 && request.resource.data.bankName.size() <= 100 &&
+        request.resource.data.accountHolderName is string && request.resource.data.accountHolderName.size() >= 2 && request.resource.data.accountHolderName.size() <= 120 &&
+        request.resource.data.accountNumber is string && request.resource.data.accountNumber.size() >= 6 && request.resource.data.accountNumber.size() <= 34 &&
+        request.resource.data.payoutCurrency in ['NGN', 'USD', 'EUR', 'GBP', 'AED'] &&
+        request.resource.data.settlementSchedule in ['instant_daily', 'weekly', 'manual'] &&
+        request.resource.data.bankTransferEnabled is bool &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    match /payouts/{payoutId} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin() &&
+        payoutId.size() <= 128 &&
+        request.resource.data.keys().hasOnly([
+          'id', 'amountUsd', 'currency', 'orderCount', 'orderIds', 'bankName',
+          'accountHolderName', 'accountNumberMasked', 'referenceNumber',
+          'status', 'notes', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.id == payoutId &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.amountUsd is number && request.resource.data.amountUsd > 0 &&
+        request.resource.data.orderIds is list && request.resource.data.orderIds.size() >= 1 && request.resource.data.orderIds.size() <= 50 &&
+        request.resource.data.status in ['processing', 'settled'] &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() &&
+        request.resource.data.id == resource.data.id &&
+        request.resource.data.createdBy == resource.data.createdBy &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']);
+    }
+  }
+}

@@ -1,0 +1,767 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A curated gifting catalog item available for purchase on Sanaish gifts.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Gift Boxes", "Fragrance", "Timepieces", "Apparel", "Leather Goods", "Homeware", "Jewelry", "Keepsakes"]
+        },
+        "seasonOffer": {
+          "type": "string",
+          "enum": ["none", "eid", "christmas", "valentine"]
+        },
+        "discountPercent": {
+          "type": "number"
+        },
+        "price": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "number"
+        },
+        "rating": {
+          "type": "number"
+        },
+        "reviewCount": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "imageKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "variants": {
+          "type": "array"
+        },
+        "shipsGlobally": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "seasonOffer",
+        "discountPercent",
+        "price",
+        "stock",
+        "rating",
+        "reviewCount",
+        "description",
+        "imageKey",
+        "variants",
+        "shipsGlobally",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered customer profile, shipping preferences, loyalty points, and notification settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "shippingAddress": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "postalCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "loyaltyPoints": {
+          "type": "number"
+        },
+        "loyaltyTier": {
+          "type": "string",
+          "enum": ["Bronze", "Silver", "Gold", "Platinum"]
+        },
+        "darkMode": {
+          "type": "boolean"
+        },
+        "pushNotificationsEnabled": {
+          "type": "boolean"
+        },
+        "preferredCurrency": {
+          "type": "string",
+          "enum": ["NGN", "USD", "EUR", "GBP", "AED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "phone",
+        "shippingAddress",
+        "city",
+        "country",
+        "postalCode",
+        "loyaltyPoints",
+        "loyaltyTier",
+        "darkMode",
+        "pushNotificationsEnabled",
+        "preferredCurrency",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer gift order with delivery service details, official receipt number, gift note, masked payment metadata, and real-time tracking status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "customerEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "recipientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "shippingAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "shippingCountry": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "shippingMethod": {
+          "type": "string",
+          "enum": ["standard_global", "express_air", "priority_insured"]
+        },
+        "deliveryServiceLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "estimatedDelivery": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "shippingCost": {
+          "type": "number"
+        },
+        "giftWrap": {
+          "type": "boolean"
+        },
+        "giftMessage": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["mastercard", "visa", "debit", "wallet", "bank_transfer", "cod"]
+        },
+        "cardLast4": {
+          "type": "string",
+          "maxLength": 4
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "receiptNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discountAmount": {
+          "type": "number"
+        },
+        "pointsRedeemed": {
+          "type": "number"
+        },
+        "pointsEarned": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "preparing", "shipped", "in_transit", "delivered", "cancelled"]
+        },
+        "trackingCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40
+        },
+        "seasonPromoUsed": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "customerName",
+        "customerEmail",
+        "shippingAddress",
+        "shippingCountry",
+        "shippingMethod",
+        "shippingCost",
+        "paymentMethod",
+        "cardLast4",
+        "items",
+        "subtotal",
+        "discountAmount",
+        "pointsRedeemed",
+        "pointsEarned",
+        "total",
+        "status",
+        "trackingCode",
+        "seasonPromoUsed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GiftRequest": {
+      "title": "GiftRequest",
+      "description": "Custom gift type request submitted by customers specifying gift category, occasion, budget, and bespoke instructions.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "customerEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "giftType": {
+          "type": "string",
+          "enum": [
+            "Gift Box & Hamper",
+            "Fragrance Set",
+            "Timepiece",
+            "Fine Jewelry",
+            "Cashmere & Apparel",
+            "Leather Keepsake",
+            "Homeware & Tea Set",
+            "Corporate Bulk Gift",
+            "Custom Bespoke Gift"
+          ]
+        },
+        "occasion": {
+          "type": "string",
+          "enum": ["Eid", "Christmas", "Valentine", "Birthday", "Anniversary", "Wedding", "Corporate", "Other"]
+        },
+        "recipientDetails": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "budgetMin": {
+          "type": "number"
+        },
+        "budgetMax": {
+          "type": "number"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "preferredDeliveryDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "customNotes": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "quoted", "sourced", "fulfilled", "declined"]
+        },
+        "quotedPrice": {
+          "type": "number"
+        },
+        "adminResponse": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "customerName",
+        "customerEmail",
+        "giftType",
+        "occasion",
+        "recipientDetails",
+        "budgetMin",
+        "budgetMax",
+        "quantity",
+        "preferredDeliveryDate",
+        "customNotes",
+        "status",
+        "quotedPrice",
+        "adminResponse",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review and feedback portal submission.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "verifiedPurchase": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "productId",
+        "productName",
+        "userId",
+        "authorName",
+        "rating",
+        "title",
+        "comment",
+        "verifiedPurchase",
+        "createdAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Automated order tracking alert, gift request update, or personalized seasonal discount notification.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["order_update", "seasonal_offer", "loyalty_reward", "support_reply", "gift_request_update"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "type",
+        "title",
+        "message",
+        "orderId",
+        "read",
+        "createdAt"
+      ]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support inquiry submitted from the Support & Settings center.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"]
+        },
+        "adminReply": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "customerName",
+        "subject",
+        "message",
+        "status",
+        "adminReply",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StorePayoutAccount": {
+      "title": "StorePayoutAccount",
+      "description": "Merchant bank account settings where Sanaish gifts sales proceeds and direct gift bank transfers are received.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bankName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "accountHolderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "accountNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 34
+        },
+        "routingOrSwift": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "payoutCurrency": {
+          "type": "string",
+          "enum": ["NGN", "USD", "EUR", "GBP", "AED"]
+        },
+        "settlementSchedule": {
+          "type": "string",
+          "enum": ["instant_daily", "weekly", "manual"]
+        },
+        "bankTransferEnabled": {
+          "type": "boolean"
+        },
+        "transferInstructions": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "bankName",
+        "accountHolderName",
+        "accountNumber",
+        "routingOrSwift",
+        "payoutCurrency",
+        "settlementSchedule",
+        "bankTransferEnabled",
+        "transferInstructions",
+        "updatedByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PayoutRecord": {
+      "title": "PayoutRecord",
+      "description": "Recorded settlement disbursement transferring Sanaish gifts order revenue to the merchant bank account.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "amountUsd": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["NGN", "USD", "EUR", "GBP", "AED"]
+        },
+        "orderCount": {
+          "type": "number"
+        },
+        "orderIds": {
+          "type": "array"
+        },
+        "bankName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "accountHolderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "accountNumberMasked": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24
+        },
+        "referenceNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["processing", "settled"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "amountUsd",
+        "currency",
+        "orderCount",
+        "orderIds",
+        "bankName",
+        "accountHolderName",
+        "accountNumberMasked",
+        "referenceNumber",
+        "status",
+        "notes",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public gifting catalog products with seasonal offer metadata and inventory counts."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated customer PII, shipping details, dark mode & push notification settings, and loyalty rewards."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer gift orders with delivery service options, official receipt numbers, payment metadata, and real-time tracking statuses."
+    },
+    "/gift_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/GiftRequest" },
+      "description": "Customer-submitted requests specifying the type of gifts they want to purchase, plus concierge quotes and status updates."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer reviews and real-time feedback portal entries."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Personalized seasonal discount alerts, custom gift request updates, and automated order tracking notifications."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support inquiries and administrator replies."
+    },
+    "/store_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StorePayoutAccount" },
+      "description": "Store payout bank account details configured by the administrator."
+    },
+    "/payouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/PayoutRecord" },
+      "description": "Direct bank payout settlement records logged by the store administrator."
+    }
+  }
+}
